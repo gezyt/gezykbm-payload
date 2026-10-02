@@ -1,0 +1,119 @@
+{
+  "name": "payload-db-mysql",
+  "version": "0.1.0",
+  "description": "MySQL and MariaDB database adapter for Payload CMS 3.x, built on Drizzle ORM",
+  "keywords": [
+    "payload",
+    "payloadcms",
+    "payload-cms",
+    "payload-plugin",
+    "database-adapter",
+    "mysql",
+    "mariadb",
+    "drizzle",
+    "drizzle-orm",
+    "cms"
+  ],
+  "homepage": "https://github.com/Mrseams/payload-db-mysql#readme",
+  "bugs": {
+    "url": "https://github.com/Mrseams/payload-db-mysql/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Mrseams/payload-db-mysql.git"
+  },
+  "license": "MIT",
+  "author": "Emmanuel Essam <emmanuel.essam@outlook.fr>",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    },
+    "./migration-utils": {
+      "types": "./dist/exports/migration-utils.d.ts",
+      "import": "./dist/exports/migration-utils.js",
+      "default": "./dist/exports/migration-utils.js"
+    },
+    "./drizzle": {
+      "types": "./dist/drizzle-proxy/index.d.ts",
+      "import": "./dist/drizzle-proxy/index.js",
+      "default": "./dist/drizzle-proxy/index.js"
+    },
+    "./drizzle/mysql-core": {
+      "types": "./dist/drizzle-proxy/mysql-core.d.ts",
+      "import": "./dist/drizzle-proxy/mysql-core.js",
+      "default": "./dist/drizzle-proxy/mysql-core.js"
+    },
+    "./drizzle/mysql2": {
+      "types": "./dist/drizzle-proxy/mysql2.d.ts",
+      "import": "./dist/drizzle-proxy/mysql2.js",
+      "default": "./dist/drizzle-proxy/mysql2.js"
+    },
+    "./drizzle/relations": {
+      "types": "./dist/drizzle-proxy/relations.d.ts",
+      "import": "./dist/drizzle-proxy/relations.js",
+      "default": "./dist/drizzle-proxy/relations.js"
+    }
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist",
+    "!dist/**/*.tsbuildinfo",
+    "LICENSE.md",
+    "README.md",
+    "VENDORED.md",
+    "CHANGELOG.md"
+  ],
+  "scripts": {
+    "build": "pnpm clean && pnpm build:swc && pnpm build:types",
+    "build:swc": "swc ./src -d ./dist --config-file .swcrc --strip-leading-paths",
+    "build:types": "tsc --emitDeclarationOnly --outDir dist",
+    "clean": "rimraf -g dist *.tsbuildinfo",
+    "typecheck": "tsc --noEmit",
+    "db:up": "docker compose -f test/docker-compose.yml up -d --wait",
+    "db:down": "docker compose -f test/docker-compose.yml down -v",
+    "test": "vitest run",
+    "test:mysql": "cross-env TEST_DB=mysql vitest run",
+    "test:mariadb": "cross-env TEST_DB=mariadb vitest run",
+    "prepack": "pnpm build",
+    "prepublishOnly": "pnpm typecheck"
+  },
+  "dependencies": {
+    "console-table-printer": "2.12.1",
+    "dequal": "2.0.3",
+    "drizzle-kit": "0.31.7",
+    "drizzle-orm": "0.45.2",
+    "mysql2": "^3.15.3",
+    "prompts": "2.4.2",
+    "to-snake-case": "1.0.0",
+    "uuid": "13.0.2"
+  },
+  "devDependencies": {
+    "@libsql/client": "0.14.0",
+    "@swc/cli": "0.7.8",
+    "@swc/core": "1.13.5",
+    "@types/node": "22.19.9",
+    "@types/pg": "8.20.0",
+    "@types/prompts": "2.4.9",
+    "@types/to-snake-case": "1.0.0",
+    "cross-env": "^7.0.3",
+    "payload": "3.90.2",
+    "rimraf": "6.0.1",
+    "typescript": "5.7.3",
+    "vitest": "4.0.18"
+  },
+  "peerDependencies": {
+    "payload": "^3.90.2"
+  },
+  "engines": {
+    "node": "^18.20.2 || >=20.9.0"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "packageManager": "pnpm@12.3.4"
+}

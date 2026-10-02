@@ -1,0 +1,45 @@
+import type { Init } from 'payload'
+
+import type { DrizzleAdapter } from '../types.js'
+import type { MySQLDrizzleAdapter } from './types.js'
+
+import { buildDrizzleRelations } from '../schema/buildDrizzleRelations.js'
+import { buildRawSchema } from '../schema/buildRawSchema.js'
+import { executeSchemaHooks } from '../utilities/executeSchemaHooks.js'
+import { buildDrizzleTable } from './schema/buildDrizzleTable.js'
+import { setColumnID } from './schema/setColumnID.js'
+
+export const init: Init = async function init(this: MySQLDrizzleAdapter) {
+  let locales: string[] | undefined
+
+  this.rawRelations = {}
+  this.rawTables = {}
+
+  if (this.payload.config.localization) {
+    locales = this.payload.config.localization.locales.map(({ code }) => code)
+  }
+
+  const adapter = this as unknown as DrizzleAdapter
+
+  buildRawSchema({
+    adapter,
+    setColumnID,
+  })
+
+  await executeSchemaHooks({ type: 'beforeSchemaInit', adapter: this as any })
+
+  for (const tableName in this.rawTables) {
+    buildDrizzleTable({ adapter, locales, rawTable: this.rawTables[tableName] })
+  }
+
+  buildDrizzleRelations({
+    adapter,
+  })
+
+  await executeSchemaHooks({ type: 'afterSchemaInit', adapter: this as any })
+
+  this.schema = {
+    ...this.tables,
+    ...this.relations,
+  }
+}
